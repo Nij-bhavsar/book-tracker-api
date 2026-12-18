@@ -76,14 +76,19 @@ function updateDatabase(callback) {
 }
 
 // GET all books
-app.get("/books", async (req, res) => {
+async function sendBooks(req, res) {
     try {
         const { data } = await getDatabase();
         res.json(data.books);
     } catch (error) {
+        console.error("Failed to fetch books from GitHub:", error);
         res.status(500).json({ error: "Failed to fetch books" });
     }
-});
+}
+
+// Make the service URL directly browsable, as well as keeping the API route.
+app.get("/", sendBooks);
+app.get("/books", sendBooks);
 
 // GET one book
 app.get("/books/:id", async (req, res) => {
@@ -100,6 +105,7 @@ app.get("/books/:id", async (req, res) => {
 
         res.json(book);
     } catch (error) {
+        console.error("Failed to fetch book from GitHub:", error);
         res.status(500).json({ error: "Failed to fetch book" });
     }
 });
@@ -120,6 +126,7 @@ app.post("/books", async (req, res) => {
 
         res.status(201).json(newBook);
     } catch (error) {
+        console.error("Failed to add book:", error);
         res.status(500).json({ error: "Failed to add book" });
     }
 });
@@ -149,6 +156,7 @@ app.patch("/books/:id", async (req, res) => {
 
         res.json(updatedBook);
     } catch (error) {
+        console.error("Failed to update book:", error);
         res.status(500).json({ error: "Failed to update book" });
     }
 });
@@ -172,6 +180,7 @@ app.delete("/books/:id", async (req, res) => {
 
         res.json(deletedBook);
     } catch (error) {
+        console.error("Failed to delete book:", error);
         res.status(500).json({ error: "Failed to delete book" });
     }
 });
